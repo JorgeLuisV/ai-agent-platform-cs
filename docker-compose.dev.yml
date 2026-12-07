@@ -1,0 +1,29 @@
+services:
+  api:
+    build:
+      target: development
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - /application/app
+    volumes:
+      - type: bind
+        source: ./app
+        target: /application/app
+        read_only: true
+      - type: bind
+        source: ./tests
+        target: /application/tests
+        read_only: true
+      - type: bind
+        source: ./pyproject.toml
+        target: /application/pyproject.toml
+        read_only: true

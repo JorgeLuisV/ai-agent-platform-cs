@@ -30,5 +30,5 @@ Apply these rules when the requested phase touches the relevant behavior, not as
 - Use mutation testing for critical deterministic rules such as ownership, confirmation, and idempotency. If a surviving mutant changes required behavior, strengthen the test and rerun it; if it is equivalent, document why.
 - Verify persistence guarantees with the database adapter and a test database. For concurrent retries, assert that only one order is stored; an in-memory double cannot establish that guarantee.
 - During phase 0, run the dependency installation, application startup, lint, and test commands in a clean environment. Record the commands that work in the root README and link to those instructions from this file. Do not present proposed commands as verified.
-- Local setup and observed verification: [README](README.md#run-locally--windows-powershell) and [checks](README.md#checks).
+- Docker development and observed verification: [README](README.md#development) and [checks](README.md#checks).
 - At handoff, report the checks actually run, their observed results, and any missing evidence.
