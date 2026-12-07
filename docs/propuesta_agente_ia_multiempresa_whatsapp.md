@@ -330,7 +330,7 @@ La columna **Estado** es la referencia para retomar el trabajo. Al iniciar una f
 
 | Fase | Estado | Resultado esperado | Elementos principales |
 |---|---|---|---|
-| 0. Preparación | En curso | Repositorio reproducible | FastAPI mínimo, entorno Python, Docker, configuración, lint, pruebas iniciales y README. |
+| 0. Preparación | Completada | Repositorio reproducible | FastAPI mínimo, entorno Python, Docker, configuración, lint, pruebas iniciales y README. |
 | 1. Núcleo del agente | Pendiente | Chat con una herramienta real | SDK LLM, *tool calling*, `get_product_availability`, validación, pruebas con dobles/mocks. |
 | 2. Dominio y multiempresa | Pendiente | Aislamiento entre negocios | Tenants, clientes, conversaciones, catálogo, persistencia y API de administración básica. |
 | 3. Conocimiento y memoria | Pendiente | Respuestas con documentos y contexto | Ingesta, RAG con pgvector, resumen y recuperación de hasta tres sesiones previas. |

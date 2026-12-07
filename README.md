@@ -5,8 +5,8 @@ AI customer service agents. Development follows Organic Driven Development (ODD)
 starting locally with Docker and a chat simulator before WhatsApp integration.
 
 > [!NOTE]
-> **Phase 0 — Preparation:** the Docker-first development update is being verified.
-> The application currently provides a
+> **Phase 0 — Preparation is complete.** Docker is the development and test
+> environment. The application currently provides a
 > liveness endpoint, environment configuration, Docker, lint and initial tests.
 > Chat, LLMs, databases, RAG, transactions and WhatsApp are not implemented yet.
 
@@ -160,6 +160,10 @@ Observed results for the Docker-first workflow:
 | Windows-hosted source edit and reload without rebuilding | Passed in an isolated copy; 917 ms observed, same container/image IDs |
 | Default runtime startup and absence of development tools/mounts | HTTP 200; UID 10001; no pytest/Ruff/HTTPX/tests/dev requirements, mounts or reload |
 | Independent environment verification | S1–S4 met; target/mount/baseline checks and real-image dependency/tool probes passed |
+| Authorized native review | Approved with no findings; exact acknowledgement completed |
+
+Implementation commit `4217d0f` has exactly the immutable tree inspected by the
+authorized review. Later closure changes only update documentation and phase status.
 
 ### Earlier phase-0 verification — 2026-12-07
 

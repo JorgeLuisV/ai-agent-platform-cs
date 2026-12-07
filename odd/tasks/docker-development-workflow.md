@@ -11,7 +11,7 @@ Branch: `feat/docker-development`; baseline: `36bf19b`. Delivery: ask-on-risk; f
 
 ## Tasks
 
-- **T1** [S1–S4] inline; checking; commit pending. Own development/tool/reload/runtime checks and independent S1–S4 verification passed; native assessment pending. Risk: item 5 (build/runtime environment). No writer trigger: parent implements; bounded command workers run builds/probes, then one independent verifier checks environment risk.
+- **T1** [S1–S4] inline; complete; commit `4217d0f`. Own Docker checks, independent S1–S4 verification and authorized native review passed. Risk: item 5 (build/runtime environment). No writer trigger: parent implemented; bounded command workers ran builds/probes, then one independent verifier checked environment risk.
 
 ## Log
 
@@ -89,3 +89,23 @@ probe honored the existing platform marker and passed both images. This was a
 verifier setup assertion, not a candidate regression. No further tests were needed.
 Parent-provided build/HTTP/reload/test evidence was not redundantly repeated.
 Native risk assessment/review and local work-unit recording remain pending.
+
+### L6 — Authorized review and completion
+
+Native assessment escalated environment risk (item 5): eight paths, 324 changed
+lines. User granted the exact candidate-specific review consent. Resilience,
+readability and reliability inspections returned no findings; no correction was
+needed. Exact acknowledgement for lineage `review-13180ae22255ef0d`, target
+`sha256:a30e81064fd950fef0191c9a0bb3ff7cc9c8ee8bee5b4636cd5387bd3beeaafd`
+returned acknowledged / authority burned.
+Commit `4217d0f` tree `fec37d9b25eef5f47cf9cec2bf6db8fb8de30231` is exactly the
+reviewed immutable candidate. There were no active commit hooks. Post-commit
+assessment remained high; its committed-range preflight offered a distinct
+projection identifier over the same base/candidate trees. No duplicate review or
+new authority was started for unchanged bytes; the original acknowledgement is
+the review evidence, not approval of that unused projection.
+Final passive closure marks only phase 0 Completada; phases 1–6 remain Pendiente.
+All required checks have observed results; the two documented warnings are
+non-failing. All owned scratch directories and temporary containers/networks
+were removed; Docker images remain cached. No host Python installation, new
+package pins, repository move, IDE change, phase-1 behavior, push or PR occurred.
