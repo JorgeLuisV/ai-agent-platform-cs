@@ -116,12 +116,15 @@ their mutation and persistence tests belong to the phases that introduce them.
 | Docker build and startup | Healthy; Python 3.11.18, UID 10001; health / OpenAPI / docs HTTP 200 |
 | Independent environment verification | Own HTTP probes and dependency/Compose checks passed |
 | `.env.example` | Native tool read verified both values; explicit Compose environment-file validation passed |
-| Native risk assessment | High (new environment/dependencies); review pending the complete candidate |
+| Native review | Approved implementation candidate, no findings; exact acknowledgement completed |
 
 Verification used an external temporary venv rather than a pre-existing
 development environment, with host ports 18082 (local) and 18081 (Docker).
 The test client emits a Starlette warning recommending `httpx2` instead of
 `httpx`; it is not suppressed and did not fail the checks.
+The reviewed implementation is commit `9fc3112`; its tree exactly matches the
+immutable reviewed candidate. Subsequent closure edits only update documentation
+and phase status. Native review is informational and does not authorize publishing.
 
 ## Architecture boundary
 

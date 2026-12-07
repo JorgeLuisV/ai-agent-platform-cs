@@ -12,9 +12,9 @@ Delivery: ask-on-risk; forecast ~300 authored lines. Runner: Python 3.11, pytest
 
 ## Tasks
 
-- **T1** [S1–S3] inline; verified; commit pending. RED: missing `app`; GREEN: 3 tests passed. Dependency pins installed successfully in a second fresh venv. Route: one cohesive foundation; no independent writer units.
-- **T2** [S1–S4] inline; checking; commit pending. Docker and independent environment probes passed; user-authored `.env.example` now read and Compose-validated. Native review pending. Risk: item 5 (new dependency and container environment).
-- **T3** [S5] inline; verified; commit pending. Project-local single-agent read exception applied; native read GREEN after permission-denied RED. Independent security verification passed. Risk: item 2 (file-access permission).
+- **T1** [S1–S3] inline; complete; commit `9fc3112`. RED: missing `app`; GREEN: 3 tests passed. Dependency pins installed successfully in a second fresh venv. Route: one cohesive foundation; no independent writer units.
+- **T2** [S1–S4] inline; complete; commit `9fc3112`. Docker and independent environment probes passed; user-authored `.env.example` read and Compose-validated. Native review approved and acknowledged. Risk: item 5 (new dependency and container environment).
+- **T3** [S5] inline; complete; commit `9fc3112`. Project-local single-agent read exception applied; native read GREEN after permission-denied RED. Independent security verification passed. Risk: item 2 (file-access permission).
 
 ## Log
 
@@ -135,3 +135,23 @@ README references and phase status are reproducible. Unrelated skills/registry
 assets stay untracked. Raw initial diff includes the pre-existing user-authored
 proposal; that is not newly implemented behavior or a reason to split the
 cohesive preparation delivery artificially.
+
+### L8 — Reviewed implementation and closure
+
+User granted the native candidate-specific consent through the single-select
+question. Frozen candidate: `20f62065d4988733dea6ad198b42b1f8f6dd8f4d`;
+lineage `review-5d45ccc1af008508`. Risk, readability and reliability inspections
+completed with no findings. A copied opaque identifier typo prevented the first
+reliability dispatch from being admitted; a bound STATUS reoffered only that slot,
+and the exact corrected dispatch succeeded. No candidate correction was required.
+The provider's exact acknowledgement returned `gentle-ai.review-acknowledged/v1`,
+action acknowledged, authority burned. No trailing lifecycle STATUS was run.
+Local implementation commit `9fc3112` has exactly the reviewed tree; no active
+commit hooks were present. Post-commit assessment with explicit exclusion of
+unrelated untracked assets returned medium / under_budget; unchanged implementation
+was not reviewed again.
+This final passive documentation update marks only phase 0 Completada and records
+the observed proof. Phases 1–6 remain Pendiente. No functional check remains failed,
+unavailable or pending; the visible HTTPX deprecation warning is non-failing.
+No new dependencies were installed for the permission repair. No global settings,
+real secrets, customer data, remote operations, pushes or PRs were involved.
