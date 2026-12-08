@@ -25,7 +25,10 @@ paid service is needed.
 From the repository root:
 
 ```powershell
+# Validate the development configuration.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml config --quiet
+
+# Build and start development; wait for health checks.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --wait --wait-timeout 60
 ```
 
@@ -54,7 +57,10 @@ This checks packaging, not a second development environment. Stop the developmen
 service first, then build the default runtime target:
 
 ```powershell
+# Validate the runtime configuration.
 docker compose config --quiet
+
+# Build and start runtime; wait for health checks.
 docker compose up --build --wait --wait-timeout 60
 ```
 
@@ -110,6 +116,27 @@ APP_NAME=Multi-Tenant AI Customer Agent
 APP_PORT=8000
 ```
 
+After changing `.env` or shell variables, apply the new configuration from the
+repository root in your host terminal:
+
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --wait
+```
+
+Compose recreates the development container when its configuration changes.
+Restarting the existing container or reloading Python does not update its
+environment variables. No image rebuild is needed for these changes.
+Shell variables take precedence over `.env` values.
+
+Check the application title, then refresh `/docs`:
+
+```powershell
+(Invoke-RestMethod http://127.0.0.1:8000/openapi.json).info.title
+```
+
+The result should match `APP_NAME`. Use your configured `APP_PORT` in the URL
+if it differs from 8000. `/health` reports liveness, not the application title.
+
 > [!WARNING]
 > Never commit secrets or customer data. Keep `.env.example` limited to
 > non-sensitive example values; local `.env` files are ignored by Git.
@@ -127,12 +154,21 @@ runtime image.
 
 ## Checks
 
-Run these inside the running development container:
+Run these commands in your host terminal (PowerShell on Windows), from the
+repository root, with the development container running. Each command uses
+`exec` to run its check inside the `api` container; do not enter a container shell.
 
 ```powershell
+# Check dependency compatibility.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m pip check
+
+# Run tests.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m pytest -q
+
+# Check lint rules.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m ruff check app tests
+
+# Check code formatting.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m ruff format --check app tests
 ```
 
