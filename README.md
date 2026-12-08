@@ -147,43 +147,18 @@ their mutation and persistence tests belong to the phases that introduce them.
 > [!NOTE]
 > **Known test warning:** Starlette recommends `httpx2` instead of `httpx` for
 > its test client. The deprecation warning is not suppressed and did not fail
-> the checks below.
+> the recorded checks. `pip check` also emitted a non-failing cache-permission
+> warning.
 
 ### Docker workflow verification
 
-Observed results for the Docker-first workflow:
+Recorded Docker checks passed: dependency validation, all 3 tests, Ruff lint and
+format checks, live reload without rebuilding, and runtime startup/packaging
+checks. These are recorded results, not a live CI status.
 
-| Check | Result |
-|---|---|
-| Development build, HTTP endpoints and non-root user | Healthy; Python 3.11.18; UID 10001; health/OpenAPI/docs HTTP 200 |
-| Dependency check, pytest, Ruff lint and format | Passed; 3 tests, known HTTPX warning and non-failing pip-cache warning |
-| Windows-hosted source edit and reload without rebuilding | Passed in an isolated copy; 917 ms observed, same container/image IDs |
-| Default runtime startup and absence of development tools/mounts | HTTP 200; UID 10001; no pytest/Ruff/HTTPX/tests/dev requirements, mounts or reload |
-| Independent environment verification | S1–S4 met; target/mount/baseline checks and real-image dependency/tool probes passed |
-| Authorized native review | Approved with no findings; exact acknowledgement completed |
-
-Implementation commit `4217d0f` has exactly the immutable tree inspected by the
-authorized review. Later closure changes only update documentation and phase status.
-
-### Earlier phase-0 verification — 2026-12-07
-
-| Check | Result |
-|---|---|
-| Fresh Python 3.11.9 venv, install `requirements-dev.txt` | Exit 0 |
-| `pip check` | No broken requirements |
-| Ruff lint and format check | Passed; 3 Python files already formatted |
-| Full pytest suite | 3 passed, 1 deprecation warning |
-| Real Uvicorn process, health / OpenAPI / docs | HTTP 200; custom `APP_NAME` applied |
-| Docker build and startup | Healthy; Python 3.11.18, UID 10001; health / OpenAPI / docs HTTP 200 |
-| Independent environment verification | Own HTTP probes and dependency/Compose checks passed |
-| `.env.example` | Native tool read verified both values; explicit Compose environment-file validation passed |
-| Native review | Approved implementation candidate, no findings; exact acknowledgement completed |
-
-These are recorded phase-0 results, not a live CI status. Verification used a
-fresh temporary venv, with host ports 18082 (local) and 18081 (Docker).
-Those results cover the original implementation, commit `9fc3112`, not the new
-development target. Current workflow evidence belongs to the
-[Docker workflow logbook](odd/tasks/docker-development-workflow.md).
+Detailed results and history are available in the
+[Docker workflow logbook](odd/tasks/docker-development-workflow.md) and the
+[original phase-0 logbook](odd/tasks/phase-0-preparation.md).
 
 ## Architecture boundary
 
