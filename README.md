@@ -5,7 +5,7 @@ AI customer service agents. Development follows Organic Driven Development (ODD)
 starting locally with Docker and a chat simulator before WhatsApp integration.
 
 > [!NOTE]
-> **Phase 1 — Agent core is in progress.** Docker is the development and test
+> **Phase 1 — Agent core is complete.** Docker is the development and test
 > environment. The new stateless chat connects OpenAI to one read-only product
 > availability tool. Databases, tenant isolation, RAG, conversation memory,
 > transactions and WhatsApp remain outside this phase.
@@ -299,3 +299,11 @@ phase does not add persistent audit logs, account authentication, cost accountin
 or a live-provider evaluation dataset.
 
 Implementation and observed checks: [phase-1 ODD logbook](odd/tasks/phase-1-agent-core.md).
+
+Recorded phase-1 results: 38 tests passed; Ruff lint/format and both Docker
+images' dependency checks passed. Runtime startup and Swagger submission through
+ego-browser passed. Two selected guard mutants were killed. Independent
+verification cleared the malformed-provider blocker. Native review was approved
+and acknowledged, with two non-blocking test-coverage advisories recorded in the
+logbook. No live OpenAI request was made; model quality and account access remain
+unverified, separate from the deterministic phase-1 proof.

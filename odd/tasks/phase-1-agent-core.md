@@ -21,8 +21,8 @@ Delivery: ask-on-risk; forecast ~650 authored lines, one cohesive agent delivery
 
 ## Tasks
 
-- **T1** [S1–S4,S7] inline; complete; implementation commit pending. RED: missing core/SDK imports, then 3 malformed SDK regressions returned 500. GREEN: 38 tests pass after boundary validation. Risk: item 2 (tool allowlist and untrusted arguments), item 5 (SDK dependency). No writer trigger: parent implemented the cohesive behavior.
-- **T2** [S1–S7] inline; in progress; commit pending. README, browser and independent verification done; final packaging/native review pending. Command workers for long builds only. Complete phase 1 only after observed proof.
+- **T1** [S1–S4,S7] inline; complete; commit `ce35168`. RED: missing core/SDK imports, then 3 malformed SDK regressions returned 500. GREEN: 38 tests pass after boundary validation. Risk: item 2 (tool allowlist and untrusted arguments), item 5 (SDK dependency). No writer trigger: parent implemented the cohesive behavior.
+- **T2** [S1–S7] inline; complete; implementation/docs commit `ce35168`; passive closure follows. README, browser, final packaging, independent verification and native review done. Command workers for long builds only. S6 delivered in final chat.
 
 ## Log
 
@@ -113,3 +113,37 @@ assertion to accept -15 with clean shutdown evidence, then probe passed.
 No retained containers or repository scratch. pip cache warning is non-failing.
 Parent spot checks: current-source Ruff lint/format and all 38 tests passed.
 All implementation checks are green. Native assessment/review remains pending.
+
+### L5 — Native review and closure
+
+Implementation unit: `ce35168a185f2efc821c7f76f17061d7a120a6b6`,
+857 additions / 18 deletions (875 authored lines). No push/PR.
+Initial assess/preflight required canonical untracked selection. Explicitly
+excluded original unrelated assets using the returned inventory; no files lost.
+Assessment: high / high_risk with item-2 escalation. START classified medium
+and retained four selected lenses; neither result was downgraded by the parent.
+User initially chose skip, interrupted its command before any output, then
+requested a compact native question because raw commands hid the options.
+The new single-select answer was “Revisar este cambio”.
+Read-only STATUS confirmed unchanged target and no active review before grant.
+Only the exact granted invocation completed; no successful decline is claimed.
+
+Native lineage `review-cff67a4a83962419`, target
+`sha256:b8c6f29aaa22a1811bb943a9711f5d17acdd36330b76af924b94a2b8c58eee03`.
+Four immutable-tree lenses completed. Risk/resilience/readability: no findings.
+Reliability: two WARNING advisories, not blockers:
+- R3-001: add distinct-call-ID budget tests to independently pin the four-tool ceiling.
+- R3-002: add configured get_agent wiring coverage for timeout/retries/endpoint/model.
+These are later-work suggestions, not an open correction or a reason to rerun
+this approved review. No native correction was requested.
+Exact acknowledgement returned `gentle-ai.review-acknowledged/v1`,
+action acknowledged, authority burned. No trailing STATUS.
+Reviewed boundary advances to implementation commit ce35168.
+
+Only passive status/evidence documentation changes follow the reviewed unit.
+Phase 1 marked Completada; phase 0 remains Completada; phases 2–6 stay Pendiente.
+All required deterministic checks passed. No required check remains failed or
+pending. Live OpenAI/account/model-quality verification was not run, by design:
+phase 1 explicitly calls for mocked provider tests. It is not claimed as proved.
+Final handoff explains functional/technical flow, limitations, commands/results
+and the two advisory coverage gaps. Engram mirror refreshed at closure.
