@@ -5,10 +5,10 @@ AI customer service agents. Development follows Organic Driven Development (ODD)
 starting locally with Docker and a chat simulator before WhatsApp integration.
 
 > [!NOTE]
-> **Phase 0 — Preparation is complete.** Docker is the development and test
-> environment. The application currently provides a
-> liveness endpoint, environment configuration, Docker, lint and initial tests.
-> Chat, LLMs, databases, RAG, transactions and WhatsApp are not implemented yet.
+> **Phase 1 — Agent core is in progress.** Docker is the development and test
+> environment. The new stateless chat connects OpenAI to one read-only product
+> availability tool. Databases, tenant isolation, RAG, conversation memory,
+> transactions and WhatsApp remain outside this phase.
 
 Scope and phase status live in the
 [project proposal](docs/propuesta_agente_ia_multiempresa_whatsapp.md#11-plan-incremental-de-implementación).
@@ -90,6 +90,7 @@ Expected response: `{"status":"ok"}`.
 | [`GET /health`](http://127.0.0.1:8000/health) | Process liveness; returns HTTP 200 and `{"status":"ok"}` |
 | [`GET /docs`](http://127.0.0.1:8000/docs) | Interactive API documentation |
 | [`GET /openapi.json`](http://127.0.0.1:8000/openapi.json) | OpenAPI schema |
+| [`POST /chat`](http://127.0.0.1:8000/docs) | Stateless message and observable tool results; requires provider configuration |
 
 `/health` does not check readiness of external services. If you change the
 Compose host port, use that port in these URLs.
@@ -100,6 +101,8 @@ Compose host port, use that port in these URLs.
 |---|---|---|
 | `APP_NAME` | `Multi-Tenant AI Customer Agent` | API title in OpenAPI |
 | `APP_PORT` | `8000` | Compose host port; container port remains 8000 |
+| `OPENAI_API_KEY` | Unset | OpenAI SDK; `/chat` returns 503 without provider configuration |
+| `OPENAI_MODEL` | Unset | Explicit choice of a Chat Completions model supporting function tools |
 
 Set variables before starting or recreating either Compose service:
 
@@ -175,16 +178,17 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api pytho
 The format command checks without rewriting the read-only source mounts. Edit
 files through your host editor. No Docker socket or privileged container is used.
 
-The tests assert the HTTP status, JSON response, documented health route and
-environment-configured API title. No external service is mocked or contacted.
-Critical ownership, confirmation and idempotency rules do not exist in phase 0;
-their mutation and persistence tests belong to the phases that introduce them.
+Tests preserve health, OpenAPI/docs and environment-configured API title behavior.
+Agent tests substitute the model, not the availability rule. SDK integration tests
+use a mock HTTP transport. No test contacts OpenAI or consumes API credits.
+Ownership, transaction confirmation and idempotency do not exist in this phase;
+their persistence tests belong to the phases that introduce them.
 
 > [!NOTE]
-> **Known test warning:** Starlette recommends `httpx2` instead of `httpx` for
-> its test client. The deprecation warning is not suppressed and did not fail
-> the recorded checks. `pip check` also emitted a non-failing cache-permission
-> warning.
+> **Historical phase-0 warning:** Starlette recommended `httpx2` for its test
+> client. Phase 1 includes `httpx2` through the OpenAI SDK; the final phase-1
+> test run no longer emitted that warning. `pip check` can still emit a
+> non-failing container cache-permission warning.
 
 ### Docker workflow verification
 
@@ -198,7 +202,100 @@ Detailed results and history are available in the
 
 ## Architecture boundary
 
-`app/main.py` is the FastAPI entrypoint and application factory. There are no
-domain rules requiring ports or business modules yet. Future use cases must
-remain independent of HTTP, provider SDKs and database clients, as required by
-the proposal. Preparation does not implement those future use cases.
+`app/main.py` creates the FastAPI application and connects the chat router.
+`app/chat_http.py` validates HTTP input and maps failures to HTTP responses.
+`app/agent.py` owns the model port, message types, tool validation, availability
+lookup and bounded execution loop. It imports no framework or provider SDK.
+`app/openai_adapter.py` translates those messages to the OpenAI SDK.
+
+## Phase 1: chat with a real tool
+
+### Run a message
+
+The test suite runs without credentials. Interactive chat requires your own
+OpenAI API key and a tool-capable model available to your account. Set
+`OPENAI_API_KEY` and `OPENAI_MODEL` in your host environment, then recreate the
+Compose service using the development command above. Do not put keys in source
+code, screenshots, test fixtures or shell commands committed to Git.
+The application reads only those two settings; it does not load a local `.env`.
+Compose forwards them to the container.
+
+> [!WARNING]
+> Real chat sends the message and tool context to OpenAI and can incur charges.
+> The endpoint has no authentication or per-user quota yet. Keep it on loopback
+> for local development. Do not expose it as a production service.
+
+```powershell
+Invoke-RestMethod -Method Post http://127.0.0.1:8000/chat `
+  -ContentType "application/json" `
+  -Body '{"message":"Check availability for laptop-demo."}'
+```
+
+Alternatively, open `/docs`, expand `POST /chat`, select **Try it out**, and send
+the same JSON. A successful response has this shape; the model's wording varies:
+
+```json
+{
+  "reply": "There are 5 units available.",
+  "tools": [
+    {
+      "name": "get_product_availability",
+      "result": {
+        "product_id": "laptop-demo",
+        "status": "found",
+        "available": true,
+        "quantity": 5
+      }
+    }
+  ]
+}
+```
+
+### What executes
+
+1. HTTP accepts one nonblank string, at most 4,000 characters. Extra fields are
+   rejected. Clients cannot supply system messages, tools or authorization.
+2. The agent sends server-owned instructions and the customer message to the model.
+3. The model may request `get_product_availability` with one string `product_id`.
+4. The backend checks the allowlist, call identifiers and exact argument shape.
+   It queries the local fictitious catalog, not a model-generated stock value.
+5. The agent returns the result to the model using the matching tool-call ID.
+6. HTTP returns the final answer and the backend's actual tool results.
+
+| Fictitious product | Quantity | Meaning |
+|---|---|---|
+| `laptop-demo` | 5 | Available |
+| `headset-demo` | 0 | Known product, out of stock |
+| Any other identifier | Not supplied | `not_found`, not an invented quantity |
+
+The catalog is a fixed, single-business demo source. It is not a database, a
+stock synchronization service, or multi-tenant isolation. The lookup is real
+application logic; only the model/network are replaced during tests.
+
+Each request starts fresh. Nothing persists between messages. The model can
+answer a greeting without calling a tool. Prompts ask it to use the tool for
+availability; prompts alone cannot guarantee factual final wording. Inspect
+`tools` for the authoritative lookup result.
+
+### Bounds and failures
+
+Each message permits at most four model requests and four tool executions.
+The SDK uses a 15-second request timeout, no automatic retries, and a 512-token
+completion limit. The timeout bounds SDK operations, not the entire HTTP request.
+Invalid tool names, malformed/extra arguments, duplicate call IDs, empty model
+answers and exhausted execution limits fail closed. No write tools exist.
+
+| HTTP status | Meaning |
+|---|---|
+| 200 | Final reply; `tools` lists executed lookups |
+| 422 | Invalid customer request |
+| 503 | Missing API key or model setting |
+| 502 | Provider failure, invalid model output, or execution limit |
+| 504 | Provider timeout |
+
+Provider errors do not expose credentials, raw upstream bodies or customer
+messages. Tool-result traces are returned only for successful requests. This
+phase does not add persistent audit logs, account authentication, cost accounting,
+or a live-provider evaluation dataset.
+
+Implementation and observed checks: [phase-1 ODD logbook](odd/tasks/phase-1-agent-core.md).
