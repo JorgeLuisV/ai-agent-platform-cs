@@ -156,6 +156,11 @@ def test_tool_loop_is_bounded():
 def test_unconfigured_chat_is_unavailable_but_health_still_works(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
+
+    def unexpected_client(**kwargs):
+        raise AssertionError("Unconfigured chat must not create a provider client")
+
+    monkeypatch.setattr("app.chat_http.OpenAI", unexpected_client)
     with TestClient(create_app()) as client:
         response = client.post("/chat", json={"message": "Hello"})
         health = client.get("/health")

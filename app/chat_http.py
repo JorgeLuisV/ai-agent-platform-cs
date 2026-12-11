@@ -1,6 +1,5 @@
 """Local simulator HTTP adapter; no session persistence or authentication yet."""
 
-import os
 from collections.abc import Iterator
 from typing import Annotated, Any
 
@@ -9,6 +8,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 
 from app.agent import Agent, AgentError, ChatResult, ProviderTimeout
+from app.model_settings import load_model_settings
 from app.openai_adapter import OpenAIModel
 
 router = APIRouter(tags=["chat"])
@@ -48,18 +48,18 @@ class HTTPValidationError(BaseModel):
 
 
 def get_agent() -> Iterator[Agent]:
-    key = os.environ.get("OPENAI_API_KEY", "").strip()
-    model = os.environ.get("OPENAI_MODEL", "").strip()
-    if not key or not model:
-        raise HTTPException(503, "Chat provider is not configured.")
+    try:
+        settings = load_model_settings()
+    except ValueError:
+        raise HTTPException(503, "Chat provider is not configured.") from None
     # Explicit credentials and endpoint avoid unrelated ambient SDK settings.
     with OpenAI(
-        api_key=key,
-        base_url="https://api.openai.com/v1",
+        api_key=settings.api_key,
+        base_url=settings.base_url,
         timeout=15.0,
         max_retries=0,
     ) as client:
-        yield Agent(OpenAIModel(client, model))
+        yield Agent(OpenAIModel(client, settings.model, settings.reasoning_effort))
 
 
 @router.post(
@@ -147,7 +147,10 @@ def get_agent() -> Iterator[Agent]:
         },
         503: {
             "model": ChatError,
-            "description": "OPENAI_API_KEY or OPENAI_MODEL is missing or blank.",
+            "description": (
+                "The selected provider's credentials, model or reasoning "
+                "configuration is missing or invalid."
+            ),
             "content": {
                 "application/json": {
                     "examples": {

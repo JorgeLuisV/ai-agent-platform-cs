@@ -30,11 +30,17 @@ def sdk_message(message: Message) -> dict:
 
 
 class OpenAIModel:
-    def __init__(self, client: OpenAI, model: str):
+    def __init__(self, client: OpenAI, model: str, reasoning_effort: str | None = None):
         self.client = client
         self.model = model
+        self.reasoning_effort = reasoning_effort
 
     def complete(self, messages: tuple[Message, ...]) -> ModelReply:
+        # Luna requires non-reasoning mode for Chat Completions tool calls.
+        effort = self.reasoning_effort
+        if effort is None and self.model == "gpt-6-luna":
+            effort = "none"
+        options = {"reasoning_effort": effort} if effort is not None else {}
         try:
             response = self.client.chat.completions.create(
                 model=self.model,
@@ -51,6 +57,7 @@ class OpenAIModel:
                     }
                 ],
                 max_completion_tokens=512,
+                **options,
             )
         except APITimeoutError:
             raise ProviderTimeout("Chat provider timed out.") from None

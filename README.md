@@ -1,7 +1,7 @@
 # Multi-Tenant AI Customer Agent
 
 A Python/FastAPI backend for building configurable customer service agents.
-Start with the local chat simulator: it connects OpenAI to a read-only product
+Start with the local chat simulator: it connects OpenAI or Groq to a read-only product
 availability tool backed by a fictitious catalog.
 
 The current application is stateless and intended for local development. Tenant
@@ -13,7 +13,8 @@ for scope and implementation status.
 
 You need a running Docker engine with Compose and internet access for the first
 build. No host Python installation or API key is needed to start the server or
-run the deterministic tests. Interactive chat requires OpenAI credentials.
+run the deterministic tests. Interactive chat requires credentials for the selected
+model provider.
 
 ### Start the development server
 
@@ -66,12 +67,39 @@ commit credentials or real customer data.
 |---|---|---|---|
 | `APP_NAME` | Application title in OpenAPI | No | `Multi-Tenant AI Customer Agent` |
 | `APP_PORT` | Host port; container port stays `8000` | No | `8000` |
-| `OPENAI_API_KEY` | Credentials for the OpenAI provider | For chat only; supply your own key | Unset |
-| `OPENAI_MODEL` | Chat Completions model supporting function tools | For chat only; supply a model ID available to your account | Unset |
+| `CHAT_PROVIDER` | Select `openai` or `groq` | No | `openai` |
+| `OPENAI_API_KEY` | Credentials sent only to OpenAI | When using OpenAI chat; supply your own key | Unset |
+| `OPENAI_MODEL` | OpenAI model supporting function tools | When using OpenAI chat; supply an accessible model ID | Unset |
+| `GROQ_API_KEY` | Credentials sent only to Groq | When using Groq chat; supply your own key | Unset |
+| `GROQ_MODEL` | Groq model: `openai/gpt-oss-20b` or `openai/gpt-oss-120b` | No | `openai/gpt-oss-20b` |
+| `LLM_REASONING_EFFORT` | Optional override, validated for the selected provider/model | No | Blank: use the defaults below |
 
-Complete `OPENAI_API_KEY` and `OPENAI_MODEL` in your local `.env` before trying
-chat. Neither has a working default; without them, `/chat` returns HTTP 503.
-Leave them unset if you only need startup, API documentation or tests.
+For Groq, create an account on [Groq Console](https://console.groq.com/), stay on
+the Free plan if you do not want paid usage, and create a key under
+[API Keys](https://console.groq.com/keys). In your **local `.env`**, set:
+
+```dotenv
+CHAT_PROVIDER=groq
+GROQ_API_KEY=REPLACE_WITH_YOUR_REAL_GROQ_KEY
+GROQ_MODEL=openai/gpt-oss-20b
+LLM_REASONING_EFFORT=low
+```
+
+Replace the key placeholder before testing. Groq defaults to `low`; overrides
+allow `low`, `medium` or `high`, not `none`. Higher effort can consume more output
+tokens; the per-completion cap remains 512. Free-plan request and token limits
+apply: one chat message can require multiple provider requests.
+
+For OpenAI, set `CHAT_PROVIDER=openai` and supply `OPENAI_API_KEY` and
+`OPENAI_MODEL`. GPT-6 Luna uses `none` and only permits that override. Other
+OpenAI model IDs preserve their existing request settings and require the override
+to remain blank. Clear `LLM_REASONING_EFFORT` when switching providers unless its
+value is valid for the destination model.
+
+Missing credentials or invalid provider/model/effort settings return HTTP 503
+without contacting a provider. Health, API documentation and tests need no real
+credentials. Endpoints are fixed per provider; credentials never fall back to
+another provider.
 
 After changing `.env` or shell variables, apply them from your host terminal:
 
@@ -97,7 +125,9 @@ You can also submit the JSON through **Try it out** on `POST /chat` in
 [Swagger UI](http://127.0.0.1:8000/docs).
 
 > [!WARNING]
-> Chat sends messages and tool context to OpenAI and can incur charges.
+> Chat sends messages and tool context to the selected provider. OpenAI usage
+> requires API credit; Groq Free usage consumes its request/token allowance.
+> Paid plans can incur charges.
 > There is no authentication or per-user quota. Keep the service on loopback;
 > do not expose it as a production service.
 
@@ -150,7 +180,7 @@ container running:
 # Dependency compatibility.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m pip check
 
-# Deterministic tests; no OpenAI calls or API credits.
+# Deterministic tests; no provider calls or API credits.
 docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api python -m pytest -q
 
 # Lint.
@@ -161,7 +191,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml exec -T api pytho
 ```
 
 Tests replace the model/network, not the product availability rule. They do not
-establish live model quality or access to your OpenAI account.
+establish live model quality or access to your provider account.
 
 ## Verify the runtime image
 
@@ -189,9 +219,10 @@ before editing the application.
 | File | Responsibility |
 |---|---|
 | `app/main.py` | Create the FastAPI application and connect routes |
-| `app/chat_http.py` | Validate HTTP input, configure the provider and map errors |
+| `app/chat_http.py` | Validate HTTP input, wire the provider and map errors |
+| `app/model_settings.py` | Validate provider, credentials, model and reasoning configuration |
 | `app/agent.py` | Model port, tool validation, demo lookup and bounded execution loop; no framework or provider SDK imports |
-| `app/openai_adapter.py` | Translate agent messages to the OpenAI SDK |
+| `app/openai_adapter.py` | Translate agent messages to the OpenAI-compatible SDK |
 
 Implementation decisions and historical verification results are recorded in the
 [Docker workflow logbook](odd/tasks/docker-development-workflow.md),

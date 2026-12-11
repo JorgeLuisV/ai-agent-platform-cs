@@ -21,14 +21,21 @@ def completion(message, finish_reason="stop"):
     }
 
 
-def test_http_chat_uses_real_sdk_with_mock_transport():
+@pytest.mark.parametrize(
+    "model", ["test-model", "gpt-6-luna", "gpt-4o-mini", "gpt-6-luna-preview"]
+)
+def test_http_chat_uses_real_sdk_with_mock_transport(model):
     requests = []
 
     def handler(request):
         payload = json.loads(request.content)
         requests.append(payload)
         assert request.url.path == "/v1/chat/completions"
-        assert payload["model"] == "test-model"
+        assert payload["model"] == model
+        if model == "gpt-6-luna":
+            assert payload["reasoning_effort"] == "none"
+        else:
+            assert "reasoning_effort" not in payload
         assert payload["max_completion_tokens"] == 512
         assert payload["tools"][0]["function"]["name"] == "get_product_availability"
         assert payload["tools"][0]["function"]["strict"] is True
@@ -73,7 +80,7 @@ def test_http_chat_uses_real_sdk_with_mock_transport():
     ) as sdk:
         application = create_app()
         application.dependency_overrides[get_agent] = lambda: Agent(
-            OpenAIModel(sdk, "test-model")
+            OpenAIModel(sdk, model)
         )
         with TestClient(application) as client:
             response = client.post("/chat", json={"message": "Stock for laptop-demo?"})
