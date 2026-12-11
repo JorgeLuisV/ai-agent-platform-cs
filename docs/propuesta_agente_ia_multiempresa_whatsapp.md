@@ -1,7 +1,7 @@
 # Propuesta de proyecto: Plataforma multiempresa de agentes de IA para atención al cliente por WhatsApp
 
-> **Versión:** 1.2  
-> **Fecha:** 2 de diciembre de 2026.  
+> **Versión:** 1.3\
+> **Fecha:** 11 de diciembre de 2026.\
 > **Nombre provisional:** Multi-Tenant AI Customer Agent.  
 > **Idioma del documento:** Español.  
 > **Propósito de este documento:** Documentar el contexto, los objetivos, las decisiones confirmadas y el alcance preliminar del proyecto.
@@ -207,8 +207,8 @@ Controles mínimos:
 | Lenguaje | **Python** | **Confirmado** | Stack elegido expresamente. |
 | Framework API | **FastAPI** | **Confirmado** | API REST y endpoints de chat. |
 | Validación | Pydantic | Sugerido | Contratos y validación. |
-| Modelo LLM | API de OpenAI | Sugerido | Seleccionar modelo por capacidades, costo y pruebas. Mantener interfaz desacoplada si es práctico. |
-| Orquestación | SDK del proveedor al inicio; LangGraph posteriormente | Sugerido | Aprender primero el ciclo de *tool calling*; introducir framework cuando justifique su complejidad. |
+| Proveedor y modelo LLM | APIs de OpenAI y Groq | Implementado en fase 1 | Selección de proveedor y modelo por entorno, con credenciales separadas y núcleo desacoplado. Elegir modelo por capacidades, costo y pruebas. El esfuerzo de razonamiento tiene valores predeterminados y un ajuste opcional validado según proveedor/modelo; no se selecciona dinámicamente por mensaje. |
+| Orquestación | SDK de OpenAI para las APIs compatibles de OpenAI y Groq; LangGraph por evaluar | SDK implementado; framework sugerido | Ciclo de *tool calling* propio. Usar el SDK no implica usar exclusivamente el servicio de OpenAI. Introducir un framework solo cuando justifique su complejidad. |
 | Framework de IA | LangChain / LangGraph para Python | Sugerido | Valorar necesidad real y API vigente. |
 | Datos relacionales | PostgreSQL | Sugerido | Negocios, clientes, sesiones y transacciones. |
 | Datos vectoriales | pgvector | Sugerido | Simplificar infraestructura usando PostgreSQL. |
@@ -331,7 +331,7 @@ La columna **Estado** es la referencia para retomar el trabajo. Al iniciar una f
 | Fase | Estado | Resultado esperado | Elementos principales |
 |---|---|---|---|
 | 0. Preparación | Completada | Repositorio reproducible | FastAPI mínimo, entorno Python, Docker, configuración, lint, pruebas iniciales y README. |
-| 1. Núcleo del agente | Pendiente | Chat con una herramienta real | SDK LLM, *tool calling*, `get_product_availability`, validación, pruebas con dobles/mocks. |
+| 1. Núcleo del agente | Completada | Chat con una herramienta real | SDK LLM compatible con OpenAI y Groq, selección de proveedor/modelo por entorno, configuración validada del esfuerzo de razonamiento, *tool calling*, `get_product_availability`, validación y pruebas con dobles/mocks. |
 | 2. Dominio y multiempresa | Pendiente | Aislamiento entre negocios | Tenants, clientes, conversaciones, catálogo, persistencia y API de administración básica. |
 | 3. Conocimiento y memoria | Pendiente | Respuestas con documentos y contexto | Ingesta, RAG con pgvector, resumen y recuperación de hasta tres sesiones previas. |
 | 4. Transacciones | Pendiente | Pedido o reserva completa | Borrador, confirmación, ejecución idempotente, estados, auditoría y errores. |

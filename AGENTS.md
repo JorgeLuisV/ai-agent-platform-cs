@@ -24,6 +24,27 @@ Apply these rules when the requested phase touches the relevant behavior, not as
 - **Transactions:** Execute only the exact draft the customer confirmed. If its contents change, show the revised draft and request confirmation again. Retrying a confirmed operation must not duplicate its effects.
 - **Local AWS integrations:** Use Floci in Docker Compose for local development and integration tests. Point them at the emulator, not a live AWS account.
 
+## Environment configuration
+
+- When adding, changing or removing environment variables, tell the developer
+  exactly what to add, change or remove in `.env.example`, using safe defaults or
+  clear placeholders, never real secrets. The developer updates that file manually;
+  do not edit it.
+- Document each variable's purpose, whether it is required, its default and which
+  values the developer must supply in the README.
+- At handoff, explicitly tell the developer which values to complete in their
+  local `.env` and how to apply them to the running environment. Do not present
+  placeholders as working configuration.
+
+## API documentation
+
+When creating, modifying or removing an HTTP endpoint, load and follow
+[api-endpoint-documentation](.agents/skills/api-endpoint-documentation/SKILL.md).
+Manage the Bruno collection in `api-tests/` through Bruno MCP. Preserve the
+OpenCollection YAML format and existing collection structure.
+For removal, limit this skill to removing the OpenAPI operation, its documentation
+references and matching Bruno requests.
+
 ## Verification and handoff
 
 - Test observable behavior and persisted effects. Mock external dependencies, not the rule under test. For example, a stale confirmation must prompt for confirmation again **and leave no order in storage**.
